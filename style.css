@@ -1,0 +1,31 @@
+:root {
+  --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --mute: #6b7280; --line: #e3e6eb;
+  --pri: #1f6feb; --pri-text: #ffffff; --soft: #e8f0fe; --bad: #b42318;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.7 Vazirmatn, "Segoe UI", Tahoma, sans-serif; }
+header { padding: 14px 16px 4px; }
+h1 { font-size: 18px; margin: 0; }
+h2 { font-size: 14px; margin: 0 0 8px; color: var(--mute); font-weight: 600; }
+main { padding: 8px 12px 24px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.mute { color: var(--mute); font-size: 13px; }
+footer { padding: 0 16px 20px; text-align: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 999px; padding: 6px 14px; font: inherit; cursor: pointer; }
+.chip.on { background: var(--pri); border-color: var(--pri); color: var(--pri-text); }
+.chip:disabled:not(.on) { opacity: .45; cursor: default; }
+.chip small { font-size: 11px; margin-inline-start: 4px; }
+.row { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.row label { flex: 1 1 140px; display: flex; align-items: center; gap: 6px; }
+select, input[type=search] { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--text); }
+.list { margin-top: 8px; max-height: 280px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; }
+.item { display: block; width: 100%; text-align: right; border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: var(--text); padding: 9px 12px; font: inherit; cursor: pointer; }
+.item:last-child { border-bottom: 0; }
+.item.on { background: var(--soft); font-weight: 700; }
+.summary { margin: 4px 4px 10px; font-size: 13px; color: var(--mute); }
+.go { width: 100%; padding: 12px; font: inherit; font-weight: 700; border: 0; border-radius: 12px; background: var(--pri); color: var(--pri-text); cursor: pointer; }
+.go:disabled { opacity: .5; }
+.msg { color: var(--bad); margin: 6px 4px; }
+pre { white-space: pre-wrap; direction: ltr; text-align: left; background: var(--card); border: 1px dashed var(--line); padding: 10px; border-radius: 10px; font-size: 12px; }

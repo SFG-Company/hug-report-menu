@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- The page holds no data and may talk to nothing but Bale: option lists arrive in the URL fragment from the bot. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://tapi.bale.ai; style-src 'self'; img-src 'self' data:; connect-src https://*.bale.ai; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>گزارش‌ساز هاگ</title>
+  <script src="grab.js"></script>
+  <script src="https://tapi.bale.ai/miniapp.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>🧭 گزارش‌ساز هاگ</h1>
+    <p id="fresh" class="mute"></p>
+  </header>
+  <main>
+    <section>
+      <h2>نوع گزارش</h2>
+      <div id="reports" class="chips"></div>
+    </section>
+    <section id="sec-period">
+      <h2>بازهٔ زمانی</h2>
+      <div id="periods" class="chips"></div>
+      <div id="custom" class="row" hidden>
+        <label>از <select id="from"></select></label>
+        <label>تا <select id="to"></select></label>
+      </div>
+    </section>
+    <section id="sec-visitor">
+      <h2>ویزیتور</h2>
+      <input id="vsearch" type="search" placeholder="جستجوی نام ویزیتور…" autocomplete="off">
+      <div id="vlist" class="list"></div>
+    </section>
+    <section id="sec-soon" class="mute" hidden></section>
+    <section>
+      <h2>شکل خروجی</h2>
+      <div class="chips"><button type="button" class="chip on" disabled>متن</button></div>
+    </section>
+    <p id="msg" class="msg" hidden></p>
+    <div id="summary" class="summary"></div>
+    <button id="go" type="button" class="go">ساخت گزارش</button>
+    <pre id="preview" hidden></pre>
+  </main>
+  <footer class="mute">گزارش روی سرور هاگ ساخته و در همین گفتگو فرستاده می‌شود · نسخهٔ ۱</footer>
+  <script src="app.js"></script>
+</body>
+</html>

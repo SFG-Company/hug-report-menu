@@ -1,0 +1,5 @@
+# never commit data, logs or local test links
+*.log
+*.json
+.env*
+test-url*.txt
