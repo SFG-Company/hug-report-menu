@@ -28,4 +28,7 @@ select, input[type=search] { width: 100%; font: inherit; padding: 8px 10px; bord
 .go { width: 100%; padding: 12px; font: inherit; font-weight: 700; border: 0; border-radius: 12px; background: var(--pri); color: var(--pri-text); cursor: pointer; }
 .go:disabled { opacity: .5; }
 .msg { color: var(--bad); margin: 6px 4px; }
+.fb { margin-top: 12px; border-color: #f0c36d; background: #fffaf0; }
+.fb p { margin: 0 0 8px; font-size: 13px; }
+.fb textarea { width: 100%; font: 12px/1.5 Consolas, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; resize: none; }
 pre { white-space: pre-wrap; direction: ltr; text-align: left; background: var(--card); border: 1px dashed var(--line); padding: 10px; border-radius: 10px; font-size: 12px; }

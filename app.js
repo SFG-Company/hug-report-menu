@@ -117,8 +117,28 @@
     if (st.p === 'custom' && st.f && st.t && st.f > st.t) { req.f = st.t; req.t = st.f; }
     const data = JSON.stringify(req);
     // Inside Bale, initData (signed by Bale) is present; the SDK script also loads in a normal browser, where it is empty.
-    if (WA && WA.initData && typeof WA.sendData === 'function') { WA.sendData(data); return; }   // Bale closes the mini app after this
+    if (WA && WA.initData && typeof WA.sendData === 'function') {
+      // Bale closes the mini app after sendData. Some clients (seen on a tablet, 2026-12-05) have no bridge for it:
+      // the call throws or is silently dropped. If the page is still open after 3 s, offer the request as text the
+      // user can paste into the bot chat (the bot accepts the same JSON as a plain message, with the same checks).
+      let err = '';
+      try { WA.sendData(data); } catch (e) { err = String(e && e.message || e); }
+      setTimeout(() => showFallback(data, err), err ? 0 : 3000);
+      return;
+    }
     $('preview').hidden = false; $('preview').textContent = 'Preview outside Bale - would send:\n' + data;
+  };
+  function showFallback(data, err) {
+    const p = (WA && WA.initParams && WA.initParams.tgWebAppPlatform) || '-';
+    $('fb').hidden = false; $('fbtext').value = data;
+    $('fbdiag').textContent = `platform:${p} · v:${(WA && WA.version) || '-'} · bridge:${typeof window.BaleWebApp === 'object' ? 1 : 0} · iframe:${window.parent !== window ? 1 : 0}${err ? ' · ' + err.slice(0, 60) : ''}`;
+    $('fb').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  $('fbcopy').onclick = async () => {
+    const t = $('fbtext'); let ok = false;
+    try { await navigator.clipboard.writeText(t.value); ok = true; } catch (e) { /* webviews may block the clipboard API */ }
+    if (!ok) { t.focus(); t.select(); try { ok = document.execCommand('copy'); } catch (e) { ok = false; } }
+    $('fbcopy').textContent = ok ? 'کپی شد ✓' : 'متن را انتخاب و کپی کنید';
   };
   $('vsearch').oninput = drawVisitors;
 

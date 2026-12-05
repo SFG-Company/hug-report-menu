@@ -9,7 +9,7 @@
   <title>گزارش‌ساز هاگ</title>
   <script src="grab.js"></script>
   <script src="https://tapi.bale.ai/miniapp.js"></script>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header>
@@ -42,9 +42,16 @@
     <p id="msg" class="msg" hidden></p>
     <div id="summary" class="summary"></div>
     <button id="go" type="button" class="go">ساخت گزارش</button>
+    <section id="fb" class="fb" hidden>
+      <h2>ارسال خودکار در این دستگاه انجام نشد</h2>
+      <p>متن زیر را کپی کنید، این صفحه را ببندید و متن را در گفتگوی ربات «چشم هاگ» بفرستید؛ گزارش همان‌جا ساخته می‌شود.</p>
+      <textarea id="fbtext" rows="3" readonly dir="ltr"></textarea>
+      <button id="fbcopy" type="button" class="go">کپی متن درخواست</button>
+      <p id="fbdiag" class="mute" dir="ltr"></p>
+    </section>
     <pre id="preview" hidden></pre>
   </main>
   <footer class="mute">گزارش روی سرور هاگ ساخته و در همین گفتگو فرستاده می‌شود · نسخهٔ ۱</footer>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
