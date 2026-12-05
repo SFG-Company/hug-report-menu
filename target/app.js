@@ -147,7 +147,7 @@
       // HUG Yar: a personal slice starts at (and never goes above) the viewer's own node
       if (P.sc) { const r = P.sc.r; if (!P.ppl.length || ['m', 's', 'v'].indexOf(r) < 0) throw new Error('badlist'); stack.length = 0; stack.push(r === 'm' ? { k: 'm', m: 0 } : r === 's' ? { k: 's', m: 0, s: 0 } : { k: 'v', i: 0 }); }
       const at = new Date(P.at), hh = isNaN(at) ? '' : FA(String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
-      $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای به‌روز کردن، ${P.sc ? '«تارگت»' : '«منو»'} را در ربات بفرستید`;
+      $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای عدد تازه، دکمه را دوباره از ربات بگیرید`;
       draw(false);
     } catch (e) {
       const why = { nozip: 'این نسخهٔ بله دادهٔ فشرده را باز نمی‌کند.', nocrypto: 'این نسخهٔ بله رمزگشایی را پشتیبانی نمی‌کند.', nouser: 'بله شناسهٔ حساب شما را به صفحه نداد.',
