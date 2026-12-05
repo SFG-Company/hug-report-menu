@@ -8,7 +8,7 @@
   const WA = window.Bale && window.Bale.WebApp ? window.Bale.WebApp : null;
   const FA = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let P = null, unit = 'r';
+  let P = null, unit = 'r', stale = '';
   const stack = [{ k: 'co' }];
 
   /* ---------- decrypt (same as ../app.js) ---------- */
@@ -117,7 +117,7 @@
     const tm = x['t' + unit], td = P.wd[1] ? tm * P.wd[0] / P.wd[1] : 0;
     const main = $('main'); main.textContent = '';
     const top = document.createElement('div');
-    top.innerHTML = `${P.prov ? '<p class="warn-box">⚠️ هدف‌های این ماه علی‌الحساب‌اند (اهداف ماه قبل جایگزین شده‌اند).</p>' : ''}
+    top.innerHTML = `${stale ? '<p class="warn-box">⚠️ ' + esc(stale) + '</p>' : ''}${P.prov ? '<p class="warn-box">⚠️ هدف‌های این ماه علی‌الحساب‌اند (اهداف ماه قبل جایگزین شده‌اند).</p>' : ''}
       <section class="card hero"><div class="tg"><div><small>هدف کل ماه</small><b>${amt(tm)}</b></div><div><small>هدف تا امروز</small><b>${amt(td)}</b></div></div>
       ${tm > 0 ? `<div class="srcs">${sourceCard(x, 'i')}${sourceCard(x, 'r')}</div>` : '<p class="mute">برای این بخش هدفی ثبت نشده است.</p>'}</section>
       ${brandTable(x)}`;
@@ -146,6 +146,12 @@
       if (!P || P.v !== 3 || !P.co || !Array.isArray(P.ppl)) throw new Error('badlist');
       // HUG Yar: a personal slice starts at (and never goes above) the viewer's own node
       if (P.sc) { const r = P.sc.r; if (!P.ppl.length || ['m', 's', 'v'].indexOf(r) < 0) throw new Error('badlist'); stack.length = 0; stack.push(r === 'm' ? { k: 'm', m: 0 } : r === 's' ? { k: 's', m: 0, s: 0 } : { k: 'v', i: 0 }); }
+      // a menu button keeps the data of the moment the menu was sent: say so when that day is over
+      try {
+        const pt = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const g = t => (pt.find(x => x.type === t) || {}).value || '', today = g('year').replace(/[^0-9]/g, '') + '/' + g('month') + '/' + g('day');
+        if (/^[0-9]{4}[/][0-9]{2}[/][0-9]{2}$/.test(today) && P.jd && today !== P.jd) stale = 'این اعداد مربوط به ' + FA(P.jd) + ' است، نه امروز. برای عدد امروز «منو» را در ربات بفرستید و دوباره دکمه را بزنید.';
+      } catch (e) { /* no Persian calendar in this client: no warning */ }
       const at = new Date(P.at), hh = isNaN(at) ? '' : FA(String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
       $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای عدد تازه، دکمه را دوباره از ربات بگیرید`;
       draw(false);
