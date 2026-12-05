@@ -24,18 +24,43 @@
     const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4));
     const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u;
   }
+  async function inflate(bytes) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('nozip');
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return JSON.parse(await new Response(stream).text());
+  }
+  // v2 (2026-12-05): Bale replaces the URL fragment with its own launch data, so the bot sends the list in the query
+  // (?hm=e1....), encrypted with a key derived from the viewer's Bale user id. Bale hands that id only to this page
+  // (initDataUnsafe.user.id, from its fragment), so the page host never sees the key. Mirrors BaleBot\bot\miniapp.ps1.
+  async function decrypt(blob) {
+    const user = WA && WA.initDataUnsafe && WA.initDataUnsafe.user;
+    const uid = user && user.id !== undefined && user.id !== null ? String(user.id) : '';
+    if (!/^\d{1,15}$/.test(uid)) throw new Error('nouser');
+    if (!window.crypto || !crypto.subtle) throw new Error('nocrypto');
+    const all = b64urlBytes(blob);
+    if (all.length < 16 + 16 + 16 + 32) throw new Error('badlist');
+    const salt = all.slice(0, 16), iv = all.slice(16, 32), ct = all.slice(32, all.length - 32), mac = all.slice(all.length - 32);
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode('hug-report-menu:v1:' + uid), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 150000, hash: 'SHA-256' }, base, 512));
+    const mk = await crypto.subtle.importKey('raw', bits.slice(32), { name: 'HMAC', hash: 'SHA-256' }, false, ['verify']);
+    if (!await crypto.subtle.verify('HMAC', mk, mac, all.slice(0, all.length - 32))) throw new Error('badkey');
+    const ek = await crypto.subtle.importKey('raw', bits.slice(0, 32), { name: 'AES-CBC' }, false, ['decrypt']);
+    return inflate(new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-CBC', iv }, ek, ct)));
+  }
   async function readOptions() {
-    const h = (window.__hugHash && window.__hugHash.indexOf('hm=') >= 0) ? window.__hugHash : location.hash;
+    const q = new URLSearchParams(location.search).get('hm') || '';
+    if (q.startsWith('e1.')) return decrypt(q.slice(3));
+    const h = (window.__hugHash && window.__hugHash.indexOf('hm=') >= 0) ? window.__hugHash : location.hash;   // v1 links
     const raw = h.replace(/^#/, '').split('&').map(x => x.split('=')).find(x => x[0] === 'hm');
     if (!raw || !raw[1]) throw new Error('nolist');
     const v = decodeURIComponent(raw[1]);
-    if (v[0] === 'z') {
-      if (typeof DecompressionStream === 'undefined') throw new Error('nozip');
-      const stream = new Blob([b64urlBytes(v.slice(1))]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      return JSON.parse(await new Response(stream).text());
-    }
-    if (v[0] === 'j') return JSON.parse(new TextDecoder().decode(b64urlBytes(v.slice(1))));
+    if (v[0] === 'z') return inflate(b64urlBytes(v.slice(1)));
     throw new Error('badlist');
+  }
+  // Names only (never values) of what reached the page, so a failure report says which part of the URL was lost.
+  function diag() {
+    const keys = s => s.replace(/^[#?]/, '').split('&').map(x => x.split('=')[0]).filter(Boolean).join(',') || '-';
+    return `q:${keys(location.search)} h:${keys(window.__hugHash || '')} u:${WA && WA.initDataUnsafe && WA.initDataUnsafe.user ? 1 : 0}`;
   }
 
   function chip(label, on, disabled, onClick, small) {
@@ -104,7 +129,13 @@
       $('fresh').textContent = `فهرست به‌روز از سیستم: ${FA(opt.today || '')} · ${FA((opt.vs || []).length)} ویزیتور فعال`;
     } catch (e) {
       console.error('options', e);
-      showMsg(e.message === 'nozip' ? 'این نسخهٔ بله فهرست فشرده را باز نمی‌کند؛ فقط «همه ویزیتورها» در دسترس است.' : 'فهرست ویزیتورها نرسید؛ گزارش‌ساز را از دکمهٔ «🧭 گزارش‌ساز» داخل ربات باز کنید. فعلاً فقط «همه ویزیتورها» در دسترس است.');
+      const why = {
+        nozip: 'این نسخهٔ بله فهرست فشرده را باز نمی‌کند.',
+        nocrypto: 'این نسخهٔ بله رمزگشایی فهرست را پشتیبانی نمی‌کند.',
+        nouser: 'بله شناسهٔ حساب شما را به صفحه نداد؛ فهرست رمزدار باز نشد.',
+        badkey: 'فهرست برای حساب دیگری ساخته شده است؛ «منو» را دوباره بفرستید و از دکمهٔ تازه باز کنید.'
+      }[e.message] || 'فهرست ویزیتورها نرسید؛ «منو» را دوباره بفرستید و گزارش‌ساز را از دکمهٔ تازه باز کنید.';
+      showMsg(`${why} فعلاً فقط «همه ویزیتورها» در دسترس است. (کد: ${e.message} · ${diag()})`);
     }
     fillDays(); drawVisitors(); draw();
   })();
