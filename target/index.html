@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- No data on this page: the figures arrive encrypted in the button URL (?hm=e1...) from the HUG Eye bot and are decrypted here with the viewer's Bale id. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://tapi.bale.ai; style-src 'self'; img-src 'self' data:; connect-src https://*.bale.ai; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>تارگت هاگ</title>
+  <script src="https://tapi.bale.ai/miniapp.js"></script>
+  <link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+  <header class="top">
+    <div class="row1">
+      <button id="back" type="button" class="back" hidden aria-label="بازگشت">→</button>
+      <div class="ttl"><h1 id="title">🎯 تارگت شرکت</h1><p id="sub" class="mute"></p></div>
+    </div>
+    <nav id="crumbs" class="crumbs"></nav>
+    <div class="seg" role="tablist">
+      <button type="button" data-u="r" class="on">مبلغ</button>
+      <button type="button" data-u="q">کارتن</button>
+    </div>
+  </header>
+  <main id="main">
+    <p id="msg" class="msg" hidden></p>
+  </main>
+  <footer class="mute" id="foot"></footer>
+  <script src="model.js?v=1"></script>
+  <script src="app.js?v=1"></script>
+</body>
+</html>
