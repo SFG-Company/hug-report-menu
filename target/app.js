@@ -107,12 +107,12 @@
   }
   function draw(scrollTop) {
     const f = stack[stack.length - 1], n = nodeOf(f), x = n.x;
-    $('title').textContent = (f.k === 'co' ? '🎯 ' : '') + n.title;
+    $('title').textContent = (stack.length === 1 ? '🎯 ' : '') + n.title;
     $('sub').textContent = `${n.kind}${f.k !== 'co' && f.k !== 'v' ? ' · ' + FA(x.people) + ' ویزیتور' : ''} · روز کاری ${FA(P.wd[0])} از ${FA(P.wd[1])}`;
     $('back').hidden = stack.length < 2;
     try { if (WA && WA.BackButton) { stack.length > 1 ? WA.BackButton.show() : WA.BackButton.hide(); } } catch (e) { /* older clients */ }
     $('crumbs').hidden = stack.length < 2;
-    $('crumbs').innerHTML = stack.map((s, i) => `<button type="button" data-d="${i}" ${i === stack.length - 1 ? 'class="cur"' : ''}>${esc(i === 0 ? 'شرکت' : nodeOf(s).title)}</button>`).join('<span>‹</span>');
+    $('crumbs').innerHTML = stack.map((s, i) => `<button type="button" data-d="${i}" ${i === stack.length - 1 ? 'class="cur"' : ''}>${esc(s.k === 'co' ? 'شرکت' : nodeOf(s).title)}</button>`).join('<span>‹</span>');
     $('crumbs').querySelectorAll('button').forEach(b => b.onclick = () => { stack.length = +b.dataset.d + 1; draw(true); });
     const tm = x['t' + unit], td = P.wd[1] ? tm * P.wd[0] / P.wd[1] : 0;
     const main = $('main'); main.textContent = '';
@@ -143,9 +143,11 @@
     try {
       if (!q.startsWith('e1.')) throw new Error('nolist');
       P = await decrypt(q.slice(3));
-      if (!P || P.v !== 2 || !P.co || !Array.isArray(P.ppl)) throw new Error('badlist');
+      if (!P || P.v !== 3 || !P.co || !Array.isArray(P.ppl)) throw new Error('badlist');
+      // HUG Yar: a personal slice starts at (and never goes above) the viewer's own node
+      if (P.sc) { const r = P.sc.r; if (!P.ppl.length || ['m', 's', 'v'].indexOf(r) < 0) throw new Error('badlist'); stack.length = 0; stack.push(r === 'm' ? { k: 'm', m: 0 } : r === 's' ? { k: 's', m: 0, s: 0 } : { k: 'v', i: 0 }); }
       const at = new Date(P.at), hh = isNaN(at) ? '' : FA(String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
-      $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای به‌روز کردن، «منو» را در ربات بفرستید`;
+      $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای به‌روز کردن، ${P.sc ? '«تارگت»' : '«منو»'} را در ربات بفرستید`;
       draw(false);
     } catch (e) {
       const why = { nozip: 'این نسخهٔ بله دادهٔ فشرده را باز نمی‌کند.', nocrypto: 'این نسخهٔ بله رمزگشایی را پشتیبانی نمی‌کند.', nouser: 'بله شناسهٔ حساب شما را به صفحه نداد.',
