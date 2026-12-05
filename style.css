@@ -1,10 +1,11 @@
+@font-face { font-family: "B Nazanin"; src: local("B Nazanin"), url("fonts/BNazanin.ttf") format("truetype"); font-display: swap; }
 :root {
   --bg: #f6f7f9; --card: #ffffff; --text: #1d2330; --mute: #6b7280; --line: #e3e6eb;
   --pri: #1f6feb; --pri-text: #ffffff; --soft: #e8f0fe; --bad: #b42318;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.7 Vazirmatn, "Segoe UI", Tahoma, sans-serif; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 "B Nazanin", Vazirmatn, "Segoe UI", Tahoma, sans-serif; }
 header { padding: 14px 16px 4px; }
 h1 { font-size: 18px; margin: 0; }
 h2 { font-size: 14px; margin: 0 0 8px; color: var(--mute); font-weight: 600; }
