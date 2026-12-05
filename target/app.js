@@ -67,9 +67,16 @@
   }
   const childTitle = { co: 'مدیران فروش', m: 'سرپرست‌ها', s: 'ویزیتورها' };
 
+  const st = (x, src) => H.stat(x, src, unit, P.wd, P.tw);
   function sourceCard(x, src) {
-    const s = H.stat(x, src, unit, P.wd), lbl = src === 'i' ? '🧾 فاکتور' : '📥 درخواست';
-    return `<section class="src"><div class="sh"><b>${lbl}</b><span class="big ${tone(s.pctTd)}">${pc(s.pctTd)}</span></div>
+    const s = st(x, src);
+    if (src === 'r') return `<section class="src"><div class="sh"><b>📥 درخواست</b><span class="big ${tone(s.pctTd)}">${pc(s.pctTd)}</span></div>
+      ${bar(s.pctTd)}
+      <div class="kv"><span>امروز</span><b>${amt(s.act)}</b></div>
+      <div class="gap">${s.td > 0 ? gapChip(s.gap) : '<span class="chip">امروز روز کاری نیست</span>'}</div>
+      <div class="kv"><span>هدف امروز</span><b>${amt(s.td)}</b></div>
+      <div class="kv"><span>فقط</span><b>${FA(P.jd)}</b></div></section>`;
+    return `<section class="src"><div class="sh"><b>🧾 فاکتور</b><span class="big ${tone(s.pctTd)}">${pc(s.pctTd)}</span></div>
       ${bar(s.pctTd)}
       <div class="kv"><span>تا امروز</span><b>${amt(s.act)}</b></div>
       <div class="gap">${gapChip(s.gap)}</div>
@@ -80,17 +87,17 @@
     const names = P.b, rows = Object.keys(x.br).map(b => ({ b: +b, v: x.br[b] })).filter(r => r.v['t' + unit] > 0 || r.v['i' + unit] > 0 || r.v['r' + unit] > 0)
       .sort((a, b) => b.v['t' + unit] - a.v['t' + unit] || b.v['i' + unit] - a.v['i' + unit]);
     if (!rows.length) return '';
-    const body = rows.map(r => { const si = H.stat(r.v, 'i', unit, P.wd), sr = H.stat(r.v, 'r', unit, P.wd);
+    const body = rows.map(r => { const si = st(r.v, 'i'), sr = st(r.v, 'r');
       return `<tr><th>${esc(names[r.b])}</th><td>${r.v['t' + unit] > 0 ? amt(si.td, true) : '<span class="mute">بدون هدف</span>'}</td><td class="${tone(si.pctTd)}">${si.td > 0 ? pc(si.pctTd) : amt(si.act, true)}</td><td class="${tone(sr.pctTd)}">${sr.td > 0 ? pc(sr.pctTd) : amt(sr.act, true)}</td></tr>`; }).join('');
-    return `<section class="card"><h2>به تفکیک برند</h2><table class="bt"><thead><tr><th>برند</th><th>هدف تا امروز</th><th>فاکتور</th><th>درخواست</th></tr></thead><tbody>${body}</tbody></table></section>`;
+    return `<section class="card"><h2>به تفکیک برند</h2><table class="bt"><thead><tr><th>برند</th><th>هدف تا امروز</th><th>فاکتور</th><th>درخواست امروز</th></tr></thead><tbody>${body}</tbody></table></section>`;
   }
   function childList(f) {
     const ch = children(f); if (!ch.length) return '';
-    const items = ch.map(c => { const n = nodeOf(c), si = H.stat(n.x, 'i', unit, P.wd), sr = H.stat(n.x, 'r', unit, P.wd); return { c, n, si, sr }; })
+    const items = ch.map(c => { const n = nodeOf(c), si = st(n.x, 'i'), sr = st(n.x, 'r'); return { c, n, si, sr }; })
       .sort((a, b) => b.si.gap - a.si.gap);
     const html = items.map((it, i) => `<button type="button" class="item" data-i="${i}">
         <div class="ih"><b>${esc(it.n.title)}</b>${it.c.k !== 'v' ? `<span class="mute">${FA(it.n.x.people)} نفر</span>` : ''}<span class="go">‹</span></div>
-        <div class="two"><div><small>فاکتور ${pc(it.si.pctTd)}</small>${bar(it.si.pctTd)}</div><div><small>درخواست ${pc(it.sr.pctTd)}</small>${bar(it.sr.pctTd)}</div></div>
+        <div class="two"><div><small>فاکتور ${pc(it.si.pctTd)}</small>${bar(it.si.pctTd)}</div><div><small>درخواست امروز ${pc(it.sr.pctTd)}</small>${bar(it.sr.pctTd)}</div></div>
         <div class="ig">${it.si.td > 0 ? (it.si.gap > 0 ? `<span class="bad">فاکتور عقب ${amt(it.si.gap)}</span>` : `<span class="ok">فاکتور جلوتر ${amt(-it.si.gap)}</span>`) : '<span class="mute">بدون هدف</span>'}</div>
       </button>`).join('');
     const wrap = document.createElement('div');
@@ -118,7 +125,7 @@
     const cl = childList(f); if (cl) main.appendChild(cl);
     if (f.k === 'co') {
       const sumT = H.group(P, () => true)['t' + unit], note = document.createElement('p'); note.className = 'note';
-      note.textContent = `هدف شرکت = هدف رسمی برندها (همان داشبورد مدیرعامل) و عملکرد = همهٔ فاکتورها و درخواست‌ها. جمع هدف افراد ${amt(sumT)} است${P.un && P.un[0] ? ' و هدف‌های بدون ویزیتور در افراد منظور نشده' : ''}.`;
+      note.textContent = `هدف شرکت = هدف رسمی برندها (همان داشبورد مدیرعامل) ؛ فاکتور = از اول ماه تا امروز در برابر هدف تا امروز؛ درخواست = فقط درخواست‌های امروز در برابر هدف یک روز کاری (هدف ماه ÷ روزهای کاری). جمع هدف افراد ${amt(sumT)} است${P.un && P.un[0] ? ' و هدف‌های بدون ویزیتور در افراد منظور نشده' : ''}.`;
       main.appendChild(note);
     }
     main.querySelectorAll('[data-w]').forEach(el => { el.style.width = el.dataset.w + '%'; });     // CSSOM is allowed by the CSP, style attributes are not
@@ -136,7 +143,7 @@
     try {
       if (!q.startsWith('e1.')) throw new Error('nolist');
       P = await decrypt(q.slice(3));
-      if (!P || P.v !== 1 || !P.co || !Array.isArray(P.ppl)) throw new Error('badlist');
+      if (!P || P.v !== 2 || !P.co || !Array.isArray(P.ppl)) throw new Error('badlist');
       const at = new Date(P.at), hh = isNaN(at) ? '' : FA(String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
       $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای به‌روز کردن، «منو» را در ربات بفرستید`;
       draw(false);
