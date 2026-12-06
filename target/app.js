@@ -8,7 +8,7 @@
   const WA = window.Bale && window.Bale.WebApp ? window.Bale.WebApp : null;
   const FA = s => String(s).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  let P = null, unit = 'r', stale = '';
+  let P = null, unit = 'r', stale = '', dataAt = '';
   const stack = [{ k: 'co' }];
 
   /* ---------- decrypt (same as ../app.js) ---------- */
@@ -111,7 +111,7 @@
   function draw(scrollTop) {
     const f = stack[stack.length - 1], n = nodeOf(f), x = n.x;
     $('title').textContent = (stack.length === 1 ? '🎯 ' : '') + n.title;
-    $('sub').textContent = `${n.kind}${f.k !== 'co' && f.k !== 'v' ? ' · ' + FA(x.people) + ' ویزیتور' : ''} · روز کاری ${FA(P.wd[0])} از ${FA(P.wd[1])}`;
+    $('sub').textContent = `${n.kind}${f.k !== 'co' && f.k !== 'v' ? ' · ' + FA(x.people) + ' ویزیتور' : ''} · روز کاری ${FA(P.wd[0])} از ${FA(P.wd[1])}${dataAt ? ' · داده ساعت ' + dataAt : ''}`;
     $('back').hidden = stack.length < 2;
     try { if (WA && WA.BackButton) { stack.length > 1 ? WA.BackButton.show() : WA.BackButton.hide(); } } catch (e) { /* older clients */ }
     $('crumbs').hidden = stack.length < 2;
@@ -156,6 +156,13 @@
         if (/^[0-9]{4}[/][0-9]{2}[/][0-9]{2}$/.test(today) && P.jd && today !== P.jd) stale = 'این اعداد مربوط به ' + FA(P.jd) + ' است، نه امروز. برای عدد امروز «منو» را در ربات بفرستید و دوباره دکمه را بزنید.';
       } catch (e) { /* no Persian calendar in this client: no warning */ }
       const at = new Date(P.at), hh = isNaN(at) ? '' : FA(String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
+      dataAt = hh;
+      // same day but an old button (2026-12-06: the owner reopened a 07:42 button at 11:27 and saw 0 requests): say how old it is
+      const age = isNaN(at) ? 0 : Math.floor((Date.now() - at.getTime()) / 60000);
+      if (!stale && age > 30) {
+        const ago = age < 60 ? FA(age) + ' دقیقه' : FA(Math.floor(age / 60)) + ' ساعت' + (age % 60 ? ' و ' + FA(age % 60) + ' دقیقه' : '');
+        stale = `این اعداد مال ساعت ${hh} است (${ago} پیش) و درخواست‌ها و فاکتورهای بعد از آن را ندارد. برای عدد تازه، «تارگت» را دوباره از منوی ربات بزنید و از دکمهٔ تازه باز کنید.`;
+      }
       $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای عدد تازه، دکمه را دوباره از ربات بگیرید`;
       draw(false);
     } catch (e) {
