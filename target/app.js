@@ -87,9 +87,12 @@
     const names = P.b, rows = Object.keys(x.br).map(b => ({ b: +b, v: x.br[b] })).filter(r => r.v['t' + unit] > 0 || r.v['i' + unit] > 0 || r.v['r' + unit] > 0)
       .sort((a, b) => b.v['t' + unit] - a.v['t' + unit] || b.v['i' + unit] - a.v['i' + unit]);
     if (!rows.length) return '';
+    // table cells: bare numbers, the unit is named once under the title (million toman or cartons)
+    const n = v => { if (unit === 'q') return nf(Math.round(v), 0); const t = v / 1e7; return nf(t, Math.abs(t) < 10 && t !== 0 ? 1 : 0); };
     const body = rows.map(r => { const si = st(r.v, 'i'), sr = st(r.v, 'r');
-      return `<tr><th>${esc(names[r.b])}</th><td>${r.v['t' + unit] > 0 ? amt(si.td, true) : '<span class="mute">بدون هدف</span>'}</td><td class="${tone(si.pctTd)}">${si.td > 0 ? pc(si.pctTd) : amt(si.act, true)}</td><td class="${tone(sr.pctTd)}">${sr.td > 0 ? pc(sr.pctTd) : amt(sr.act, true)}</td></tr>`; }).join('');
-    return `<section class="card"><h2>به تفکیک برند</h2><table class="bt"><thead><tr><th>برند</th><th>هدف تا امروز</th><th>فاکتور</th><th>درخواست امروز</th></tr></thead><tbody>${body}</tbody></table></section>`;
+      const left = sr.td > 0 ? (sr.gap > 0 ? `<td class="bad">${n(sr.gap)}</td>` : '<td class="ok">✓</td>') : '<td class="na">—</td>';
+      return `<tr><th>${esc(names[r.b])}</th><td>${r.v['t' + unit] > 0 ? n(si.td) : '<span class="mute">بدون هدف</span>'}</td><td class="${tone(si.pctTd)}">${si.td > 0 ? pc(si.pctTd) : n(si.act)}</td><td>${sr.td > 0 ? n(sr.td) : '—'}</td><td class="${tone(sr.pctTd)}">${sr.td > 0 ? pc(sr.pctTd) : n(sr.act)}</td>${left}</tr>`; }).join('');
+    return `<section class="card"><h2>به تفکیک برند <span class="mute">· ارقام به ${unit === 'q' ? 'کارتن' : 'میلیون تومان'}</span></h2><div class="btw"><table class="bt"><thead><tr><th>برند</th><th>هدف تا امروز</th><th>فاکتور</th><th>هدف امروز</th><th>درخواست امروز</th><th>مانده تا تحقق روزانه</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
   }
   function childList(f) {
     const ch = children(f); if (!ch.length) return '';
@@ -114,11 +117,11 @@
     $('crumbs').hidden = stack.length < 2;
     $('crumbs').innerHTML = stack.map((s, i) => `<button type="button" data-d="${i}" ${i === stack.length - 1 ? 'class="cur"' : ''}>${esc(s.k === 'co' ? 'شرکت' : nodeOf(s).title)}</button>`).join('<span>‹</span>');
     $('crumbs').querySelectorAll('button').forEach(b => b.onclick = () => { stack.length = +b.dataset.d + 1; draw(true); });
-    const tm = x['t' + unit], td = P.wd[1] ? tm * P.wd[0] / P.wd[1] : 0;
+    const tm = x['t' + unit], td = P.wd[1] ? tm * P.wd[0] / P.wd[1] : 0, dayT = st(x, 'r').td;
     const main = $('main'); main.textContent = '';
     const top = document.createElement('div');
     top.innerHTML = `${stale ? '<p class="warn-box">⚠️ ' + esc(stale) + '</p>' : ''}${P.prov ? '<p class="warn-box">⚠️ هدف‌های این ماه علی‌الحساب‌اند (اهداف ماه قبل جایگزین شده‌اند).</p>' : ''}
-      <section class="card hero"><div class="tg"><div><small>هدف کل ماه</small><b>${amt(tm)}</b></div><div><small>هدف تا امروز</small><b>${amt(td)}</b></div></div>
+      <section class="card hero"><div class="tg"><div class="full"><small>هدف کل ماه</small><b>${amt(tm)}</b></div><div><small>هدف تا امروز</small><b>${amt(td)}</b></div><div><small>هدف امروز</small><b>${dayT > 0 ? amt(dayT) : 'روز کاری نیست'}</b></div></div>
       ${tm > 0 ? `<div class="srcs">${sourceCard(x, 'i')}${sourceCard(x, 'r')}</div>` : '<p class="mute">برای این بخش هدفی ثبت نشده است.</p>'}</section>
       ${brandTable(x)}`;
     main.appendChild(top);

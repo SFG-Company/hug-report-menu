@@ -58,3 +58,8 @@ main { padding: 10px 12px 18px; }
 .warn-box { background: var(--warnbg); color: var(--warn); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin: 0 0 10px; }
 .msg { color: var(--bad); background: var(--badbg); border-radius: 10px; padding: 10px; }
 footer { padding: 0 16px 20px; text-align: center; }
+.hero .tg .full { grid-column: 1 / -1; }
+.btw { overflow-x: auto; margin: 0 -4px; }
+.bt { font-size: 12.5px; }
+.bt th, .bt td { padding: 6px 3px; }
+.bt thead th { font-size: 11px; line-height: 1.35; vertical-align: bottom; }
