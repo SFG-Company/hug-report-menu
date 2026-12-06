@@ -63,3 +63,8 @@ footer { padding: 0 16px 20px; text-align: center; }
 .bt { font-size: 12.5px; }
 .bt th, .bt td { padding: 6px 3px; }
 .bt thead th { font-size: 11px; line-height: 1.35; vertical-align: bottom; }
+.ttl { flex: 1; min-width: 0; }
+.refresh { flex: none; border: 1px solid var(--pri); background: var(--card); color: var(--pri); border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+.refresh:active { background: var(--soft); }
+.refresh:disabled { opacity: .6; cursor: default; }
+.rmsg { margin: 8px 0 2px; padding: 8px 10px; border-radius: 10px; background: var(--warnbg); color: var(--warn); font-size: 13px; line-height: 1.6; }

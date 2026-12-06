@@ -2,7 +2,7 @@
 /* HUG target mini app (Bale). Static page, no data of its own: the HUG Eye bot puts the month's targets and the
    request / invoice performance into the button URL (?hm=e1.<encrypted>), see BaleBot\bot\target-data.js.
    Same crypto as the report builder (../app.js): PBKDF2-SHA256 from the viewer's Bale user id, AES-CBC + HMAC.
-   Views: company -> managers -> supervisors -> visitors (tap to drill, back to return). Display only, sends nothing. */
+   Views: company -> managers -> supervisors -> visitors (tap to drill, back to return). Display only; the one thing it sends is the refresh request {"a":"tg-refresh"} (no data). */
 (function () {
   const $ = id => document.getElementById(id);
   const WA = window.Bale && window.Bale.WebApp ? window.Bale.WebApp : null;
@@ -138,6 +138,19 @@
   $('back').onclick = back;
   try { if (WA && WA.BackButton && WA.BackButton.onClick) WA.BackButton.onClick(back); } catch (e) { /* older clients */ }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { unit = b.dataset.u; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); if (P) draw(false); });
+  // «🔄 به‌روزرسانی» (2026-12-06): the page holds no data source of its own, so it asks the bot for a fresh button.
+  // Bale.WebApp.sendData('{"a":"tg-refresh"}') closes the page and the bot (HUG Yar or HUG Eye) answers with the menu,
+  // whose «تارگت» button is built at that moment. sendData works only from the menu's keyboard button; from a button
+  // inside a message (or a client without the bridge) the page stays open, and after 3 s it says what to do instead.
+  $('refresh').onclick = () => {
+    const say = t => { $('rmsg').textContent = t; $('rmsg').hidden = false; };
+    const how = 'صفحه را ببندید، «منو» را در ربات بفرستید و «تارگت» را از دکمهٔ پایین صفحه باز کنید.';
+    if (!(WA && WA.initData && typeof WA.sendData === 'function')) { say('به‌روزرسانی فقط داخل بله کار می‌کند. ' + how); return; }
+    $('refresh').disabled = true;
+    let err = false;
+    try { WA.sendData('{"a":"tg-refresh"}'); } catch (e) { err = true; }
+    setTimeout(() => { $('refresh').disabled = false; say('این دکمه از اینجا به ربات نرسید (صفحه از دکمهٔ داخل پیام باز شده است). ' + how); }, err ? 0 : 3000);
+  };
 
   function showMsg(t) { $('msg').textContent = t; $('msg').hidden = !t; }
   (async () => {
@@ -161,7 +174,7 @@
       const age = isNaN(at) ? 0 : Math.floor((Date.now() - at.getTime()) / 60000);
       if (!stale && age > 30) {
         const ago = age < 60 ? FA(age) + ' دقیقه' : FA(Math.floor(age / 60)) + ' ساعت' + (age % 60 ? ' و ' + FA(age % 60) + ' دقیقه' : '');
-        stale = `این اعداد مال ساعت ${hh} است (${ago} پیش) و درخواست‌ها و فاکتورهای بعد از آن را ندارد. برای عدد تازه، «تارگت» را دوباره از منوی ربات بزنید و از دکمهٔ تازه باز کنید.`;
+        stale = `این اعداد مال ساعت ${hh} است (${ago} پیش) و درخواست‌ها و فاکتورهای بعد از آن را ندارد. برای عدد تازه، دکمهٔ «🔄 به‌روزرسانی» بالای صفحه را بزنید.`;
       }
       $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای عدد تازه، دکمه را دوباره از ربات بگیرید`;
       draw(false);

@@ -8,14 +8,16 @@
   <meta name="referrer" content="no-referrer">
   <title>تارگت هاگ</title>
   <script src="https://tapi.bale.ai/miniapp.js"></script>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header class="top">
     <div class="row1">
       <button id="back" type="button" class="back" hidden aria-label="بازگشت">→</button>
       <div class="ttl"><h1 id="title">🎯 تارگت شرکت</h1><p id="sub" class="mute"></p></div>
+      <button id="refresh" type="button" class="refresh">🔄 به‌روزرسانی</button>
     </div>
+    <p id="rmsg" class="rmsg" hidden></p>
     <nav id="crumbs" class="crumbs"></nav>
     <div class="seg" role="tablist">
       <button type="button" data-u="r" class="on">مبلغ</button>
@@ -27,6 +29,6 @@
   </main>
   <footer class="mute" id="foot"></footer>
   <script src="model.js?v=3"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
