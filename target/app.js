@@ -138,18 +138,21 @@
   $('back').onclick = back;
   try { if (WA && WA.BackButton && WA.BackButton.onClick) WA.BackButton.onClick(back); } catch (e) { /* older clients */ }
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { unit = b.dataset.u; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); if (P) draw(false); });
-  // «🔄 به‌روزرسانی» (2026-12-06): the page holds no data source of its own, so it asks the bot for a fresh button.
-  // Bale.WebApp.sendData('{"a":"tg-refresh"}') closes the page and the bot (HUG Yar or HUG Eye) answers with the menu,
-  // whose «تارگت» button is built at that moment. sendData works only from the menu's keyboard button; from a button
-  // inside a message (or a client without the bridge) the page stays open, and after 3 s it says what to do instead.
+  // «🔄 به‌روزرسانی»: the page holds no data source of its own. Since 2026-12-07 every tap on «تارگت» in the bot builds
+  // a fresh page, so the way to refresh is to close this one and tap «تارگت» again. First it tries
+  // Bale.WebApp.sendData('{"a":"tg-refresh"}'), which reaches the bot only from an older menu whose keyboard button opened
+  // the page (Bale then closes it and the bot answers with a fresh button). Otherwise the page says so and closes itself.
   $('refresh').onclick = () => {
     const say = t => { $('rmsg').textContent = t; $('rmsg').hidden = false; };
-    const how = 'صفحه را ببندید، «منو» را در ربات بفرستید و «تارگت» را از دکمهٔ پایین صفحه باز کنید.';
-    if (!(WA && WA.initData && typeof WA.sendData === 'function')) { say('به‌روزرسانی فقط داخل بله کار می‌کند. ' + how); return; }
+    const how = 'برای عدد تازه، این صفحه را ببندید و «تارگت» را دوباره در ربات بزنید؛ هر بار دادهٔ همان لحظه ساخته می‌شود.';
+    if (!(WA && WA.initData && typeof WA.sendData === 'function')) { say(how); return; }
     $('refresh').disabled = true;
     let err = false;
     try { WA.sendData('{"a":"tg-refresh"}'); } catch (e) { err = true; }
-    setTimeout(() => { $('refresh').disabled = false; say('این دکمه از اینجا به ربات نرسید (صفحه از دکمهٔ داخل پیام باز شده است). ' + how); }, err ? 0 : 3000);
+    setTimeout(() => {
+      say('صفحه بسته می‌شود؛ «تارگت» را دوباره در ربات بزنید تا عدد همین لحظه بیاید.');
+      setTimeout(() => { try { WA.close(); } catch (e) { $('refresh').disabled = false; say(how); } }, 2500);
+    }, err ? 0 : 1500);
   };
 
   function showMsg(t) { $('msg').textContent = t; $('msg').hidden = !t; }
@@ -166,7 +169,7 @@
       try {
         const pt = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
         const g = t => (pt.find(x => x.type === t) || {}).value || '', today = g('year').replace(/[^0-9]/g, '') + '/' + g('month') + '/' + g('day');
-        if (/^[0-9]{4}[/][0-9]{2}[/][0-9]{2}$/.test(today) && P.jd && today !== P.jd) stale = 'این اعداد مربوط به ' + FA(P.jd) + ' است، نه امروز. برای عدد امروز «منو» را در ربات بفرستید و دوباره دکمه را بزنید.';
+        if (/^[0-9]{4}[/][0-9]{2}[/][0-9]{2}$/.test(today) && P.jd && today !== P.jd) stale = 'این اعداد مربوط به ' + FA(P.jd) + ' است، نه امروز. برای عدد امروز «تارگت» را دوباره در ربات بزنید.';
       } catch (e) { /* no Persian calendar in this client: no warning */ }
       const at = new Date(P.at), hh = isNaN(at) ? '' : FA(String(at.getHours()).padStart(2, '0') + ':' + String(at.getMinutes()).padStart(2, '0'));
       dataAt = hh;
@@ -174,14 +177,14 @@
       const age = isNaN(at) ? 0 : Math.floor((Date.now() - at.getTime()) / 60000);
       if (!stale && age > 30) {
         const ago = age < 60 ? FA(age) + ' دقیقه' : FA(Math.floor(age / 60)) + ' ساعت' + (age % 60 ? ' و ' + FA(age % 60) + ' دقیقه' : '');
-        stale = `این اعداد مال ساعت ${hh} است (${ago} پیش) و درخواست‌ها و فاکتورهای بعد از آن را ندارد. برای عدد تازه، دکمهٔ «🔄 به‌روزرسانی» بالای صفحه را بزنید.`;
+        stale = `این اعداد مال ساعت ${hh} است (${ago} پیش) و درخواست‌ها و فاکتورهای بعد از آن را ندارد. برای عدد تازه، این صفحه را ببندید و «تارگت» را دوباره در ربات بزنید.`;
       }
-      $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای عدد تازه، دکمه را دوباره از ربات بگیرید`;
+      $('foot').textContent = `ماه میلادی ${FA(P.month)} (${FA(P.j0)} تا ${FA(P.jd)}) · داده ساعت ${hh} · برای عدد تازه، «تارگت» را دوباره در ربات بزنید`;
       draw(false);
     } catch (e) {
       const why = { nozip: 'این نسخهٔ بله دادهٔ فشرده را باز نمی‌کند.', nocrypto: 'این نسخهٔ بله رمزگشایی را پشتیبانی نمی‌کند.', nouser: 'بله شناسهٔ حساب شما را به صفحه نداد.',
         badkey: 'این دکمه برای حساب دیگری ساخته شده است.' }[e.message] || 'دادهٔ تارگت نرسید.';
-      showMsg(`${why} «منو» را در ربات چشم هاگ بفرستید و «🎯 تارگت» را از دکمهٔ تازه باز کنید. (کد: ${e.message})`);
+      showMsg(`${why} «تارگت» را دوباره در ربات بزنید تا دکمهٔ تازه بیاید. (کد: ${e.message})`);
     }
   })();
 })();
